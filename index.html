@@ -149,6 +149,8 @@
 
     .side-panel {
       padding: 18px;
+      display: flex;
+      flex-direction: column;
     }
 
     .stats {
@@ -259,8 +261,17 @@
       }
 
       .d-pad {
+        order: -1;
         width: min(64vw, 230px);
-        margin: 14px auto 0;
+        margin: 0 auto 14px;
+      }
+
+      .stats {
+        margin-bottom: 10px;
+      }
+
+      .controls {
+        grid-template-columns: 1fr 1fr;
       }
 
       .d-pad button {
