@@ -390,6 +390,7 @@
     let best = Number(localStorage.getItem("snakeGardenBest") || 0);
     let running = false;
     let paused = false;
+    let lost = false;
     let loopId = null;
 
     bestEl.textContent = best;
@@ -408,6 +409,7 @@
       headImage = randomImage(headImages);
       fruit = makeFruit();
       paused = false;
+      lost = false;
       running = false;
       updateUi("Ready");
     }
@@ -438,6 +440,7 @@
     function gameOver() {
       running = false;
       paused = false;
+      lost = true;
       clearInterval(loopId);
       if (score > best) {
         best = score;
@@ -484,6 +487,14 @@
       const requested = directions[next];
       if (!requested || isOpposite(requested, direction)) return;
       queuedDirection = requested;
+    }
+
+    function moveOrRestart(next) {
+      if (lost) {
+        restart();
+      }
+      setDirection(next);
+      startGame();
     }
 
     function isOpposite(a, b) {
@@ -643,8 +654,7 @@
 
     dPadButtons.forEach(button => {
       button.addEventListener("click", () => {
-        setDirection(button.dataset.dir);
-        startGame();
+        moveOrRestart(button.dataset.dir);
       });
     });
 
@@ -669,11 +679,10 @@
       const threshold = 24;
       if (Math.max(Math.abs(deltaX), Math.abs(deltaY)) < threshold) return;
       if (Math.abs(deltaX) > Math.abs(deltaY)) {
-        setDirection(deltaX > 0 ? "right" : "left");
+        moveOrRestart(deltaX > 0 ? "right" : "left");
       } else {
-        setDirection(deltaY > 0 ? "down" : "up");
+        moveOrRestart(deltaY > 0 ? "down" : "up");
       }
-      startGame();
     }
 
     window.addEventListener("keydown", event => {
@@ -694,8 +703,7 @@
 
       if (keyMap[event.key]) {
         event.preventDefault();
-        setDirection(keyMap[event.key]);
-        startGame();
+        moveOrRestart(keyMap[event.key]);
       }
 
       if (event.key === " ") {
